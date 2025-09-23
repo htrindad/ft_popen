@@ -1,14 +1,7 @@
 #include <unistd.h>
-#include <stdlib.h> // For exit
+#include <stdlib.h>
 
-void close_n_exit(int pipefd[2])
-{
-	close(pipefd[0]);
-	close(pipefd[1]);
-	exit(-1);
-}
-
-int ft_popen(char const *file, char *const argv[], char type)
+int ft_picoshell(const char *file, char *const argv[], char type)
 {
 	int fd[2];
 	int pid;
@@ -28,29 +21,22 @@ int ft_popen(char const *file, char *const argv[], char type)
 	{
 		if (type == 'r')
 		{
-			close(fd[0]);
 			if (dup2(fd[1], 1) < 0)
-				close_n_exit(fd);
+				exit(-1);
 		}
-		else
-		{
-			close(fd[1]);
+		if (type == 'w')
 			if (dup2(fd[0], 0) < 0)
-				close_n_exit(fd);
-		}
+				exit(-1);
 		close(fd[0]);
 		close(fd[1]);
 		execvp(file, argv);
-		exit(-1); // execvp fail
+		exit(-1); // exec fail
 	}
 	if (type == 'r')
 	{
 		close(fd[1]);
 		return fd[0];
 	}
-	else
-	{
-		close(fd[0]);
-		return fd[1];
-	}
+	close(fd[0]);
+	return fd[1];
 }
