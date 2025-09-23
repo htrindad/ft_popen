@@ -1,7 +1,7 @@
 #include <unistd.h>
 #include <stdlib.h>
 
-int ft_picoshell(const char *file, char *const argv[], char type)
+int ft_popen(const char *file, char *const argv[], char type)
 {
 	int fd[2];
 	int pid;
@@ -28,7 +28,7 @@ int ft_picoshell(const char *file, char *const argv[], char type)
 			if (dup2(fd[0], 0) < 0)
 				exit(-1);
 		close(fd[0]);
-		close(fd[1]);
+		close(fd[1]); // always close the fds since they will be duplicated during fork
 		execvp(file, argv);
 		exit(-1); // exec fail
 	}
